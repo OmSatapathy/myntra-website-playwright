@@ -21,7 +21,8 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Myntra may block GitHub's cloud IPs. Set repo variable RUNNER=self-hosted to run on your own machine.
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     # same image as the local Docker setup, so CI == local
     container:

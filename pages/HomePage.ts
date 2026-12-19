@@ -7,6 +7,17 @@ export class HomePage {
   }
   async open() {
     await this.page.goto('/', { waitUntil: 'domcontentloaded' });
+    try {
+      await this.searchBox.waitFor({ state: 'visible', timeout: 15_000 });
+    } catch {
+      // Say what was served instead, so a bot-protection block is obvious in CI logs
+      const title = await this.page.title().catch(() => '');
+      const body = (await this.page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+      throw new Error(
+        `Myntra home page did not render the search bar (possible bot-protection block).\n` +
+          `URL: ${this.page.url()}\nTitle: "${title}"\nBody: "${body}"`,
+      );
+    }
     await expect(this.searchBox).toBeVisible();
   }
   async search(term: string) {
