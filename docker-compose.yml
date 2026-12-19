@@ -1,0 +1,16 @@
+services:
+  tests:
+    build: .
+    image: myntra-playwright
+    init: true            # reaps zombie browser processes
+    ipc: host             # recommended by Playwright for Chromium
+    shm_size: "1gb"
+    environment:
+      - CI=true
+      - WORKERS=${WORKERS:-4}
+    volumes:
+      # reports land on the host
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+    # pass test file filters:  docker compose run --rm tests npx playwright test api-checks
+    command: ["npx", "playwright", "test"]
